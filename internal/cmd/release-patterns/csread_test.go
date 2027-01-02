@@ -203,4 +203,7 @@ func TestUncommentedKeepsPlaces(t *testing.T) {
 	if want := "a     \n     \"// d\" '\"'       \r\nf @\"\\\"     "; got != want {
 		t.Errorf("uncommented = %q, want %q", got, want)
 	}
+	if got, want := bare(`f("x", 'y', "z")`), `f(   ,    ,    )`; got != want {
+		t.Errorf("bare = %q, want %q", got, want)
+	}
 }

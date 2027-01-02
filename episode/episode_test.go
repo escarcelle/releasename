@@ -2,6 +2,7 @@ package episode_test
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -292,12 +293,21 @@ func TestRead(t *testing.T) {
 		{"Arknights.S02.Fleeting.Wish.Music.Video.1080p", "season 2, clip"},
 		{"Trailer Park Boys S01 1080p", "season 1, pack"},
 		{"[Grp] Show - OVA - NCED [1080p]", "theme"},
+		{"Infinite Stratos - PV.MKV", "clip"},
+		{"[KH] Baka and Test Matsuri Special.mkv", "special"},
+		{"Show S01E05 - The Ending.mkv", "S1E5"},
+		{"[Grp] Show - 05 - The Trailer.mkv", "abs 5"},
+		{"Trailer.Park.Boys.S01", "season 1, pack"},
+		{"Show.S03.HDTV.x264-CM8", "season 3, pack"},
+		{"Movie.2015.x264-CM8[site].mkv", ""},
+		{"[Grp] Show - CM8.mkv", "clip"},
 		{"Toonami USA OP1.mkv", "theme"},
 		{"Toonami USA OP07 - Tom S5 [YT].mkv", "season 5, theme"},
 		{"[Grp] Show - ED2 Clean [English Sub] [1080p]", "theme"},
 		{"[Grp] Show - PV01 VOSTFR [1080p]", "clip"},
 		{"The.Hateful.Eight.2015.DVDSCR.x264.AC3.HQ.Hive-CM8.mkv", ""},
 		{"Show S01E01-E12 (incl. OP1, ED1) 1080p", "S1E1-12"},
+		{"Show.S01E01S01E02.1080p", "S1E1, S1E2"},
 		{"Show Season 1 E05 - The OP1 Field [1080p].mkv", "S1E5"},
 		{"Show - 05 - OP1 Field Review.mkv", "abs 5"},
 		{"Movie.ED2K.1080p.mkv", ""},
@@ -315,6 +325,13 @@ func TestRead(t *testing.T) {
 		{"00 - Prologue", "lead 0"},
 		{"100 - The Last One", "lead 100"},
 		{"01. The First Step", "lead 1"},
+		{"01.mkv", "lead 1"},
+		{"05 - The Ending.mkv", "lead 5"},
+		{"12. The Trailer.mkv", "lead 12"},
+		{"05 - Special.mkv", "lead 5, special"},
+		{"86 Eighty Six - Ending.mkv", "lead 86, theme"},
+		{"Apollo 13.The.Untold.Story.mkv", ""},
+		{"Show 05.eng.forced.srt", "abs 5, bare"},
 		{"12.5 - Interlude", ""},
 		{"2011 - Title", ""},
 		{"4-13 Cursed (HD)", ""},
@@ -327,6 +344,13 @@ func TestRead(t *testing.T) {
 		r := episode.Read(c.name)
 		if got := text(r); got != c.want {
 			t.Errorf("Read(%q) states %q, want %q", c.name, got, c.want)
+		}
+		stem := c.name
+		for _, end := range []string{".mkv", ".MKV", ".srt"} {
+			stem = strings.TrimSuffix(stem, end)
+		}
+		if bare, file := episode.Read(stem), episode.Read(stem+".mkv"); !reflect.DeepEqual(bare, file) {
+			t.Errorf("Read(%q) = %+v, as a file %+v", stem, bare, file)
 		}
 		if len(r.Episodes) > 0 && !r.HasSeason {
 			t.Errorf("Read(%q) names an episode of a season and no season", c.name)

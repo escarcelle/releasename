@@ -43,6 +43,9 @@ var oraclePatterns = []struct {
 	{`(?<!a(?=b))c|(?<=(?<!x)y)z`, Options{}},
 	{`\u00e9\x41[[:a]\e\a\t.`, Options{}},
 	{`a(?#note)b{1,}c{`, Options{}},
+	{`\p{Lu}+|\P{L}`, Options{}},
+	{`\–[]x]+`, Options{}},
+	{`(?:[^x]|x)y(?=z)`, Options{}},
 	{`(?<g>a|b)+c|(?:(?<h>x)y?)*|(?<g>z){0,2}`, Options{}},
 	{`(?<g>a(?<g>b)c)|(?<h>x(?<h>y)?)z|(?<g>y(?<h>))`, Options{}},
 	{`(?<g>b*){1}x|(?<g>a?){0,1}`, Options{}},
@@ -57,7 +60,7 @@ var oracleInputs = []string{
 	"ab.cd--Name", "bad.org--Name", "BAD.ORG--Name", "abcdefghi.org--Name", "Name.Alpha.Gamma",
 	"Name.Beta)Delta", "Name.Alpha.Gammaing", "ab cd", "a  [ ]c d", "abc", "WEB", "web", "HDTV", "hdtv", "Name.WEB",
 	"aaab", "aaa", "xz", "xyzy", "xxx", "yy", "Name K01 more BONUS x", "K01J02 Bonus", "acb", "abc yz xyz", "éA[c\x1b\x07\tx",
-	"ab{1,}c{", "abbbc{", "éxé", "xé", "éx", "x", "_x_", "x\u200dABC", "ǅabc", "ＡＢＣ", "١٠٨٠p", "Cafe\u0301 ABC", "a\u00a0b", "a\u2003b", "ſ K",
+	"ab{1,}c{", "abbbc{", "éxé", "xé", "éx", "x", "_x_", "x\u200dABC", "ǅabc", "ＡＢＣ", "١٠٨٠p", "Cafe\u0301 ABC", "a\u00a0b", "a\u2003b", "ſ K", "a–]xy",
 }
 
 func dotnetOptions(o Options) regexp2.RegexOptions {

@@ -821,6 +821,8 @@ func TestSpecLines(t *testing.T) {
 		{"name", doc("X", title), doc("Y", title), []string{"Name changed from `X` to `Y`."}},
 		{"flags", doc("X", title), doc("X", negate), []string{"`T` (`ReleaseTitleSpecification`, negated): no longer required; now negated."}},
 		{"fields other than value", doc("X", size), doc("X", size2), []string{"`S` (`SizeSpecification`): fields changed from `{\"max\":2,\"min\":1}` to `{\"max\":3,\"min\":1}`."}},
+		{"a field beside value", doc("X", strings.Replace(title, `"a"}`, `"a", "except": false}`, 1)), doc("X", strings.Replace(title, `"a"}`, `"a", "except": true}`, 1)), []string{"`T` (`ReleaseTitleSpecification`, required): fields changed from `{\"except\":false,\"value\":\"a\"}` to `{\"except\":true,\"value\":\"a\"}`."}},
+		{"other fields in place of value", doc("X", title), doc("X", strings.Replace(title, `"value": "a"`, `"min": 1`, 1)), []string{"`T` (`ReleaseTitleSpecification`, required): fields changed from `{\"value\":\"a\"}` to `{\"min\":1}`."}},
 		{"implementation", doc("X", title), doc("X", linked), []string{"`T` (`www.example.com`, required): implementation changed from `ReleaseTitleSpecification` to `www.example.com`."}},
 		{"removed", doc("X", title, size), doc("X", title), []string{"`S` (`SizeSpecification`): removed."}},
 		{"a repeated name by its occurrence", doc("X", title, title), doc("X", title, negate), []string{"`T` (occurrence 2) (`ReleaseTitleSpecification`, negated): no longer required; now negated."}},

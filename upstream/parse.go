@@ -525,31 +525,28 @@ func (t *kindTables) spelledHeight(s string) releasename.Resolution {
 	lower := strings.ToLower(s)
 	if t.animeBluray.MatchString(s) || t.animeWebDL.MatchString(s) {
 		// A bare bd1080 is a tag only with no letter or digit of any script
-		// beside it, after its optional p: BD1080AF is a checksum.
+		// beside it: BD1080AF is a checksum, and BD1080p has the p above.
 		for _, h := range animeHeights {
-			if n := strconv.Itoa(int(h)); spells(lower, n+"p", false, unicode.IsDigit) || h != releasename.R480p && spells(lower, "bd"+n, true, alnum) {
+			if n := strconv.Itoa(int(h)); spells(lower, n+"p", unicode.IsDigit) || h != releasename.R480p && spells(lower, "bd"+n, alnum) {
 				return h
 			}
 		}
 	}
 	for _, h := range blurayHeights {
-		if spells(lower, "bluray"+strconv.Itoa(int(h))+"p", false, unicode.IsDigit) {
+		if spells(lower, "bluray"+strconv.Itoa(int(h))+"p", unicode.IsDigit) {
 			return h
 		}
 	}
 	return sizeHeight(s)
 }
 
-func spells(s, tok string, p bool, joins func(rune) bool) bool {
+func spells(s, tok string, joins func(rune) bool) bool {
 	for i := 0; ; {
 		j := strings.Index(s[i:], tok)
 		if j < 0 {
 			return false
 		}
 		start, end := i+j, i+j+len(tok)
-		if p && end < len(s) && s[end] == 'p' {
-			end++
-		}
 		before, _ := utf8.DecodeLastRuneInString(s[:start])
 		after, _ := utf8.DecodeRuneInString(s[end:])
 		if !joins(before) && !joins(after) {

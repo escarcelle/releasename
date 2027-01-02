@@ -102,10 +102,10 @@ var (
 	completeRe = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])(?:batch|complete)(?:[^a-z0-9]|$)`)
 )
 
-// A file suffix after a spaced number is at most three dotted tokens of up to
-// six bytes, as in ".eng.forced.srt": a longer dotted tail is a title's words.
+// What a file has between a spaced number and one of suffixes is at most two dotted tokens
+// of up to six bytes, as in ".eng.forced": a longer dotted tail is a title's words.
 const (
-	maxSuffixes  = 3
+	maxSuffixes  = 2
 	maxSuffixLen = 6
 )
 
@@ -116,6 +116,22 @@ const maxLooseEpisode = 999
 // maxName bounds what a reading costs, as releasename.MaxNameLen does for Parse.
 const maxName = 512
 
+// suffixes are the endings of video and subtitle files.
+var suffixes = []string{
+	".mkv", ".mp4", ".m4v", ".avi", ".webm", ".wmv", ".mov", ".ogm", ".mpg", ".mpeg", ".ts", ".m2ts", ".vob", ".flv", ".rmvb",
+	".ass", ".ssa", ".srt", ".sub", ".idx", ".sup", ".vtt", ".mks",
+}
+
+// withoutSuffix is name without one of suffixes, in any case.
+func withoutSuffix(name string) string {
+	for _, s := range suffixes {
+		if at := len(name) - len(s); at > 0 && strings.EqualFold(name[at:], s) {
+			return name[:at]
+		}
+	}
+	return name
+}
+
 // maxDigits is the longest bare number that can be an episode.
 const maxDigits = 4
 
@@ -125,8 +141,10 @@ const maxLettered = 5
 // Read reads what name states. A range counts only when it does not run
 // backwards, and past episode 999 only behind a letter, a word or a dash and when
 // both its numbers have as many digits ("E1000-E1010"); of any other the first number counts alone. A half ("12.5") is
-// no number. It reads at most 512 bytes of a name.
+// no number. A name reads the same with and without the ending of a video or subtitle
+// file (".mkv", ".srt"). It reads at most 512 bytes of a name.
 func Read(name string) Reading {
+	name = withoutSuffix(name)
 	name = name[:min(len(name), maxName)]
 	if strings.Contains(name, " - ") {
 		name = halfRe.ReplaceAllString(name, "$1.5$2")
@@ -320,15 +338,16 @@ func (r *reading) countsAlone(u *run) bool {
 	return u.readsAlone() && (!u.extra || len(r.stated) == 0) && (len(u.nums) == 1 || isRange || u.form.lettered())
 }
 
-// leading is the number a name begins with: one to three digits and one of
+// leading is the number a name begins with: one to three digits and the end or one of
 // " ._-", so a resolution ("1080p") or a year ("2011 - ") is none, nor is one that a
 // second number follows ("4-13 Title", "12.5").
 func leading(name string) (int, bool) {
 	end := digitEnd(name, 0)
-	if end == 0 || end > 3 || end == len(name) || !strings.ContainsRune(" ._-", rune(name[end])) {
+	if end == 0 || end > 3 {
 		return 0, false
 	}
-	if name[end] != ' ' && end+1 < len(name) && isDigit(name[end+1]) {
+	if rest := name[end:]; rest != "" && !strings.ContainsRune(" ._-", rune(rest[0])) ||
+		len(rest) > 1 && rest[0] != ' ' && isDigit(rest[1]) {
 		return 0, false
 	}
 	n, _ := strconv.Atoi(name[:end]) // at most three digits

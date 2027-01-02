@@ -578,8 +578,8 @@ func standsSpaced(toks []token, k int) bool {
 }
 
 // spacedEnd reports whether a spaced number ends at token k: a space follows
-// it, the name ends there, or only a dotted file suffix does (".mkv",
-// ".en.srt"). A suffix token starts with a letter, so a dotted year or
+// it, the name ends there, or only a dotted file suffix does (".en",
+// ".eng.forced"). A suffix token starts with a letter, so a dotted year or
 // resolution (".2010", ".1080p") is none.
 func spacedEnd(toks []token, k int) bool {
 	t := toks[k]
