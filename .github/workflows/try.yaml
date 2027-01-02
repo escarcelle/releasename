@@ -1,0 +1,17 @@
+name: Try
+on:
+  push:
+    branches: [try/no-difference]
+permissions:
+  contents: read
+jobs:
+  look:
+    permissions:
+      actions: write
+      contents: write # for the badges
+      issues: write
+      packages: read
+      security-events: write # for the list of holes in the image
+    uses: escarcelle/ci/.github/workflows/look.yaml@b2dd88b36721591e4aea34008ba0bebe274300f0 # a trial
+    with:
+      checks: success
