@@ -12,6 +12,6 @@ jobs:
       issues: write
       packages: read
       security-events: write # for the list of holes in the image
-    uses: escarcelle/ci/.github/workflows/look.yaml@b2dd88b36721591e4aea34008ba0bebe274300f0 # a trial
+    uses: escarcelle/ci/.github/workflows/look.yaml@649c065a6806265891075b7f4238dfa446da1826 # a trial
     with:
       checks: success
